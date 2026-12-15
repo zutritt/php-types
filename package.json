@@ -3,10 +3,11 @@
   "displayName": "PHP Doc Extended",
   "description": "PHP Doc Extended with generics, templates, inheritance and more.",
   "icon": "res/icon.png",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "publisher": "ErnstStavroBlofeld",
+  "license": "MIT",
   "repository": {
-    "url": "https://github.com/ErnstStavroBlofeld/php-types"
+    "url": "https://github.com/zutritt/php-types"
   },
   "engines": {
     "vscode": "^1.72.0"
