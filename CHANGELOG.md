@@ -12,6 +12,7 @@
 - `@return $this` is no longer marked as invalid.
 - Tags with more than one space after `*` are now highlighted.
 - An unbalanced type (for example `@return array{id: int`) no longer breaks the code after the docblock.
+- Removed the unused `phpdoc` language registration. The grammar is only an injection into PHP and does not need a language.
 
 ### Added
 

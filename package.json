@@ -16,14 +16,8 @@
     "Programming Languages"
   ],
   "contributes": {
-    "languages": [
-      {
-        "id": "phpdoc"
-      }
-    ],
     "grammars": [
       {
-        "language": "phpdoc",
         "scopeName": "text.phpdoc",
         "injectTo": [
           "text.html.php"
