@@ -10,34 +10,15 @@
 	],
 	"repository": {
 		"phpstan-types": {
-			"match": "(?i)\\b(non-empty-string|non-falsy-string|truthy-string|callable-string|numeric-string|literal-string|class-string|int-mask-of|int-mask|positive-int|non-zero-int|non-negative-int|non-positive-int|negative-int|array-key|key-of|value-of|non-empty-array|non-empty-list|never-return|never-returns|no-return|scalar|list|new|is|template-type)\\b",
+			"match": "(?i)(?<![\\w\\\\$-])(non-empty-lowercase-string|non-empty-uppercase-string|uppercase-string|non-decimal-int-string|decimal-int-string|positive-float|negative-float|non-positive-float|non-negative-float|finite-float|empty-scalar|non-empty-scalar|associative-array|class-string-map|static-pure-closure|static-closure|noreturn|(?-i:number|empty)|non-empty-literal-string|non-empty-string|non-falsy-string|truthy-string|lowercase-string|callable-string|numeric-string|literal-string|class-string|interface-string|trait-string|enum-string|int-mask-of|int-mask|positive-int|non-zero-int|non-negative-int|non-positive-int|negative-int|array-key|key-of|value-of|properties-of|non-empty-array|non-empty-list|non-empty-mixed|callable-array|callable-object|never-return|never-returns|no-return|numeric|scalar|list|new|is|template-type)(?![\\w-])",
 			"name": "keyword.other.type.php"
 		},
-		"phpstan-arrays": {
-			"match": "(?i)\\b(array|object)\\b{(.+)}",
-			"captures": {
-				"1": {
-					"name": "keyword.other.type.php"
-				},
-				"2": {
-					"patterns": [
-						{
-							"match": "(?i)(?>([a-z_]\\w*)\\??)\\s*:",
-							"captures": {
-								"1": {
-									"name": "meta.other.php.array.key"
-								}
-							}
-						},
-						{
-							"include": "#phpdoc-types"
-						}
-					]
-				}
-			}
+		"phpdoc-type-modifiers": {
+			"match": "(?<![\\w\\\\$-])(covariant|contravariant|of|not|min|max)(?=\\s|[,>])",
+			"name": "keyword.other.type.php"
 		},
 		"php-primitive-types": {
-			"match": "(?i)\\b(self|static|int|string|bool|float|double|array|iterable|callable|pure-callable|pure-Closure|resource|open-resource|closed-resource|void|object|never)\\b",
+			"match": "(?i)(?<![\\w\\\\$-])(self|static|parent|int|string|bool|float|double|array|iterable|callable|pure-callable|pure-Closure|resource|open-resource|closed-resource|void|object|never|mixed|boolean|integer)(?![\\w-])",
 			"name": "keyword.other.type.php"
 		},
 		"php-class-types": {
@@ -53,18 +34,15 @@
 				}
 			]
 		},
-		"php-types-aliases": {
-			"match": "(?i)\\b(boolean|integer|mixed)\\b",
-			"name": "keyword.other.type.php"
-		},
 		"php-constants-language": {
-			"match": "(?i)\\b(true|false|null)\\b",
+			"match": "(?i)(?<![\\w\\\\$-])(true|false|null)(?![\\w-])",
 			"name": "constant.language.php"
 		},
 		"php-constants": {
 			"patterns": [
 				{
-					"include": "source.php#numbers"
+					"match": "(?<![\\w$.])-?(?:\\d+\\.\\d*|\\.\\d+|\\d+)(?![\\w.])",
+					"name": "constant.numeric.decimal.php"
 				},
 				{
 					"include": "source.php#strings"
@@ -79,7 +57,7 @@
 			]
 		},
 		"php-class-constants": {
-			"match": "(?i)\\b(::)\\b([a-z_]\\w*)",
+			"match": "(::)([a-zA-Z_*\\x{7f}-\\x{10ffff}][a-zA-Z0-9_*\\x{7f}-\\x{10ffff}]*)",
 			"captures": {
 				"1": {
 					"name": "keyword.operator.class.php"
@@ -89,13 +67,148 @@
 				}
 			}
 		},
+		"phpdoc-type-operators": {
+			"patterns": [
+				{
+					"match": "[|&]",
+					"name": "punctuation.separator.delimiter.php"
+				},
+				{
+					"match": "\\?",
+					"name": "keyword.operator.nullable-type.php"
+				},
+				{
+					"match": "\\.\\.\\.",
+					"name": "keyword.operator.variadic.php"
+				},
+				{
+					"match": "\\[\\]",
+					"name": "punctuation.section.array.php"
+				},
+				{
+					"match": ":",
+					"name": "punctuation.separator.colon.php"
+				}
+			]
+		},
+		"phpdoc-type-shape": {
+			"begin": "\\{",
+			"beginCaptures": {
+				"0": {
+					"name": "punctuation.section.array-shape.begin.php"
+				}
+			},
+			"end": "\\}|(?=\\*/)",
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.section.array-shape.end.php"
+				}
+			},
+			"patterns": [
+				{
+					"include": "#phpdoc-comment"
+				},
+				{
+					"match": "(?<![\\w\\\\$-])([a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*)(\\?)?\\s*(:)(?!:)",
+					"captures": {
+						"1": {
+							"name": "meta.other.php.array.key"
+						},
+						"2": {
+							"name": "keyword.operator.optional.php"
+						},
+						"3": {
+							"name": "punctuation.separator.colon.php"
+						}
+					}
+				},
+				{
+					"match": "(?:('[^']*')|(\"[^\"]*\"))(\\?)?\\s*(:)(?!:)",
+					"captures": {
+						"1": {
+							"name": "string.quoted.single.php"
+						},
+						"2": {
+							"name": "string.quoted.double.php"
+						},
+						"3": {
+							"name": "keyword.operator.optional.php"
+						},
+						"4": {
+							"name": "punctuation.separator.colon.php"
+						}
+					}
+				},
+				{
+					"include": "#phpdoc-types"
+				}
+			]
+		},
+		"phpdoc-type-generic": {
+			"begin": "<",
+			"beginCaptures": {
+				"0": {
+					"name": "punctuation.definition.generic.begin.php"
+				}
+			},
+			"end": ">|(?=\\*/)",
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.definition.generic.end.php"
+				}
+			},
+			"patterns": [
+				{
+					"include": "#phpdoc-comment"
+				},
+				{
+					"include": "#phpdoc-types"
+				}
+			]
+		},
+		"phpdoc-type-parens": {
+			"begin": "\\(",
+			"beginCaptures": {
+				"0": {
+					"name": "punctuation.definition.parameters.begin.php"
+				}
+			},
+			"end": "\\)|(?=\\*/)",
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.definition.parameters.end.php"
+				}
+			},
+			"patterns": [
+				{
+					"include": "#phpdoc-comment"
+				},
+				{
+					"match": "=",
+					"name": "keyword.operator.assignment.php"
+				},
+				{
+					"match": "(?<=\\s)\\?(?=\\s)",
+					"name": "keyword.operator.ternary.php"
+				},
+				{
+					"include": "#phpdoc-types"
+				}
+			]
+		},
 		"phpdoc-types": {
 			"patterns": [
 				{
-					"include": "#phpstan-types"
+					"include": "#phpdoc-type-shape"
 				},
 				{
-					"include": "#phpstan-arrays"
+					"include": "#phpdoc-type-generic"
+				},
+				{
+					"include": "#phpdoc-type-parens"
+				},
+				{
+					"include": "#phpstan-types"
 				},
 				{
 					"include": "#php-constants-language"
@@ -107,7 +220,10 @@
 					"include": "#php-primitive-types"
 				},
 				{
-					"include": "#php-types-aliases"
+					"include": "#phpdoc-type-modifiers"
+				},
+				{
+					"include": "#php-class-constants"
 				},
 				{
 					"include": "#php-class-types"
@@ -116,83 +232,26 @@
 					"include": "#php-variables"
 				},
 				{
-					"include": "#php-class-constants"
+					"include": "#phpdoc-type-operators"
 				}
 			]
 		},
-		"phpdoc-templates": {
-			"match": "(?i)(?<=\\s\\*\\s)(@(?>phpstan-|phan-)?template(?:-covariant|-contravariant)?)\\s+([^\\s*]+)(?>\\s+(of)\\s+((?><[^>]+>|\\([^)]+\\)(:\\s+)?|[^\\s*])+))?",
-			"captures": {
-				"1": {
-					"name": "keyword.other.phpdoc.php"
-				},
-				"3": {
-					"name": "keyword.other.phpdoc.php"
-				},
-				"2": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "#phpdoc-types"
-						},
-						{
-							"include": "#phpdoc-comment"
-						}
-					]
-				},
-				"4": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "#phpdoc-types"
-						},
-						{
-							"include": "#phpdoc-comment"
-						}
-					]
-				}
-			}
-		},
-		"phpdoc-informational": {
-			"match": "(?i)(?<=\\s\\*\\s)(@(?>phpstan-|phan-)?(?>deprecated|not-deprecated|impure|pure|immutable|readonly))",
-			"captures": {
-				"1": {
-					"name": "keyword.other.phpdoc.php"
-				}
-			}
-		},
-		"phpdoc-singular": {
-			"match": "(?i)(?<=\\s\\*\\s)(@(?>phpstan-|phan-)?(?>implements|extends|throws|self-out|this-out|return|mixin|use|require-extends|require-implements))\\s+((?><[^>]+>|\\([^)]+\\)(:\\s+)?|[^\\s*])+)",
-			"captures": {
-				"1": {
-					"name": "keyword.other.phpdoc.php"
-				},
-				"2": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "#phpdoc-types"
-						},
-						{
-							"include": "#phpdoc-comment"
-						}
-					]
-				}
-			}
-		},
-		"phpdoc-properties": {
-			"begin": "(?i)(?<=\\s\\*\\s)(@(?>phpstan-|phan-)?(?>var|param-closure-this|param-out|param|assert|property(?>-read|-write)?))\\s+",
+		"phpdoc-typed": {
+			"begin": "(?<=^|[\\s*])(?i)(@(?:phpstan-|psalm-|phan-)?(?:var|param-closure-this|param-out|param-later-invoked-callable|param-immediately-invoked-callable|param|assert-if-true|assert-if-false|assert|property-read|property-write|property|return|throws|self-out|this-out|extends|implements|use|mixin|require-extends|require-implements|template-extends|template-implements|template-use|global|sealed|inheritors|if-this-is|pure-unless-callable-is-impure|pure-unless-parameter-passed))\\s+(?=\\S)(?!\\*/)",
 			"beginCaptures": {
 				"1": {
 					"name": "keyword.other.phpdoc.php"
 				}
 			},
-			"end": "(?i)(?>\\s(\\.{3})?(\\$[a-z_]\\w*)\\s)|(?>\\s(?=\\*\\/))|(?>\\s(?=\\*\\s@))",
+			"end": "(?<=[^\\s|&:,(<{\\[?!=])(?!\\s*\\|)(?!\\s*&\\s*[^\\s$.&])(?:\\s+(&)?(\\.\\.\\.)?(\\$[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*(?:->[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*(?:\\(\\))?)*))?(?=\\s|$|\\*/)|(?=\\s*\\*/)|$",
 			"endCaptures": {
 				"1": {
-					"name": "keyword.operator.variadic.php"
+					"name": "storage.modifier.reference.php"
 				},
 				"2": {
+					"name": "keyword.operator.variadic.php"
+				},
+				"3": {
 					"name": "variable.other.php"
 				}
 			},
@@ -200,60 +259,85 @@
 			"patterns": [
 				{
 					"include": "#phpdoc-types"
-				},
-				{
-					"include": "#phpdoc-comment"
 				}
 			]
 		},
-		"phpdoc-callables": {
-			"match": "(?i)(?<=\\s\\*\\s)(@(?>phpstan-|phan-)?(?>param-later-invoked-callable|param-immediately-invoked-callable)?)(\\s+)(\\$[a-z_]\\w*)?(.*)$",
-			"captures": {
+		"phpdoc-templates": {
+			"begin": "(?<=^|[\\s*])(?i)(@(?:phpstan-|psalm-|phan-)?template(?:-covariant|-contravariant)?)\\s+([a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*)(?:\\s+(of|as|super)\\s+(?=\\S))?",
+			"beginCaptures": {
 				"1": {
 					"name": "keyword.other.phpdoc.php"
+				},
+				"2": {
+					"name": "support.class.php"
+				},
+				"3": {
+					"name": "keyword.other.phpdoc.php"
+				}
+			},
+			"end": "(?!\\s*=)(?:(?<=[^\\s|&:,(<{\\[?!=])(?!\\s*\\|)(?!\\s*&\\s*[^\\s$.&])(?:\\s+(&)?(\\.\\.\\.)?(\\$[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*(?:->[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*(?:\\(\\))?)*))?(?=\\s|$|\\*/)|(?=\\s*\\*/)|$)",
+			"endCaptures": {
+				"1": {
+					"name": "storage.modifier.reference.php"
+				},
+				"2": {
+					"name": "keyword.operator.variadic.php"
 				},
 				"3": {
 					"name": "variable.other.php"
 				}
-			}
+			},
+			"name": "source.php",
+			"patterns": [
+				{
+					"match": "=",
+					"name": "keyword.operator.assignment.php"
+				},
+				{
+					"include": "#phpdoc-types"
+				}
+			]
 		},
 		"phpdoc-custom-types": {
-			"match": "(?i)(?<=\\s\\*\\s)(@(?>phpstan-|phan-)type)\\s+([a-z_]\\w*\\s)((?>\\s*[\\<\\(\\{\\[\\,\\:]\\s*|\\s*[\\}\\)\\]\\>]|\\S)+)(?>.*)$",
-			"captures": {
+			"begin": "(?<=^|[\\s*])(?i)(@(?:phpstan-|psalm-|phan-)?type)\\s+([a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*)(?:\\s*(=)\\s*|\\s+)(?=\\S)",
+			"beginCaptures": {
 				"1": {
 					"name": "keyword.other.phpdoc.php"
 				},
 				"2": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "#php-class-types"
-						}
-					]
+					"name": "support.class.php"
 				},
 				"3": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "#phpdoc-types"
-						}
-					]
+					"name": "keyword.operator.assignment.php"
 				}
-			}
+			},
+			"end": "(?<=[^\\s|&:,(<{\\[?!=])(?!\\s*\\|)(?!\\s*&\\s*[^\\s$.&])(?:\\s+(&)?(\\.\\.\\.)?(\\$[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*(?:->[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*(?:\\(\\))?)*))?(?=\\s|$|\\*/)|(?=\\s*\\*/)|$",
+			"endCaptures": {
+				"1": {
+					"name": "storage.modifier.reference.php"
+				},
+				"2": {
+					"name": "keyword.operator.variadic.php"
+				},
+				"3": {
+					"name": "variable.other.php"
+				}
+			},
+			"name": "source.php",
+			"patterns": [
+				{
+					"include": "#phpdoc-types"
+				}
+			]
 		},
 		"phpdoc-custom-types-import": {
-			"match": "(?i)(?<=\\s\\*\\s)(@(?>phpstan-|phan-)import-type)\\s+([a-z_]\\w*)\\s+(from)\\s+((?:\\\\?[a-z_]\\w*)+)(\\s+(as)\\s+([a-z_]\\w*))?(.*)$",
+			"match": "(?<=^|[\\s*])(?i)(@(?:phpstan-|psalm-|phan-)?import-type)\\s+([a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*)\\s+(from)\\s+((?:\\\\?[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*)+)(?:\\s+(as)\\s+([a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*))?",
 			"captures": {
 				"1": {
 					"name": "keyword.other.phpdoc.php"
 				},
 				"2": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "#php-class-types"
-						}
-					]
+					"name": "support.class.php"
 				},
 				"3": {
 					"name": "keyword.other.phpdoc.php"
@@ -266,78 +350,55 @@
 						}
 					]
 				},
+				"5": {
+					"name": "keyword.other.phpdoc.php"
+				},
 				"6": {
-					"name": "keyword.other.phpdoc.php"
-				},
-				"7": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "#php-class-types"
-						}
-					]
-				}
-			}
-		},
-		"phpdoc-assertions": {
-			"match": "(?i)(?<=\\s\\*\\s)(@phpstan-assert-if-(?>true|false))\\s+([^$\\s]+)\\s+(\\$(?>\\s*[\\,\\.\\:\\>]\\s*|\\S)+)(?>.*)$",
-			"captures": {
-				"1": {
-					"name": "keyword.other.phpdoc.php"
-				},
-				"2": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "#phpdoc-types"
-						}
-					]
-				},
-				"3": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "source.php"
-						}
-					]
+					"name": "support.class.php"
 				}
 			}
 		},
 		"phpdoc-method": {
-			"match": "(?i)(?<=\\s\\*\\s)(@method)\\s+(static\\s+)?((?>[\\\\\\w]+|\\|)+)\\s+([a-zA-Z_]\\w*)(\\([^)]*\\))?",
-			"captures": {
+			"begin": "(?<=^|[\\s*])(?i)(@(?:phpstan-|psalm-|phan-)?method)\\s+(?:(static)\\s+(?![a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*\\s*\\())?",
+			"beginCaptures": {
 				"1": {
 					"name": "keyword.other.phpdoc.php"
 				},
 				"2": {
 					"name": "storage.modifier.php"
-				},
-				"3": {
-					"name": "source.php",
-					"patterns": [
-						{
-							"include": "#phpdoc-types"
-						}
-					]
-				},
-				"4": {
+				}
+			},
+			"end": "([a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*)\\s*(\\((?:[^()]|(?<p>\\((?:[^()]|\\g<p>)*\\)))*\\))(?!\\s*:)|(?=\\s*\\*/)|$",
+			"endCaptures": {
+				"1": {
 					"name": "entity.name.function.php"
 				},
-				"5": {
+				"2": {
 					"name": "source.php",
 					"patterns": [
 						{
 							"include": "#phpdoc-types"
-						},
-						{
-							"include": "#php-variables"
 						}
 					]
+				}
+			},
+			"name": "source.php",
+			"patterns": [
+				{
+					"include": "#phpdoc-types"
+				}
+			]
+		},
+		"phpdoc-informational": {
+			"match": "(?<=^|[\\s*])(?i)(@(?:phpstan-|psalm-|phan-)?(?:deprecated|not-deprecated|impure|pure|immutable|readonly|internal|api|final|sealed|inheritDoc|consistent-constructor|no-named-arguments|allow-private-mutation|readonly-allow-private-mutation|all-methods-pure|all-methods-impure|mutation-free|external-mutation-free|seal-properties|no-seal-properties|seal-methods|no-seal-methods))(?![\\w-])",
+			"captures": {
+				"1": {
+					"name": "keyword.other.phpdoc.php"
 				}
 			}
 		},
 		"phpdoc-see": {
-			"match": "(?i)(?<=\\s\\*\\s)(@see)\\s+((?:\\\\?[a-zA-Z_][\\w\\\\]*(?:::(?>[a-zA-Z_]\\w*(?:\\(\\))?))?))",
+			"match": "(?<=^|[\\s*])(?i)(@see)\\s+((?:\\\\?[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*)+)(?:(::)(\\$?[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*)(\\(\\))?)?",
 			"captures": {
 				"1": {
 					"name": "keyword.other.phpdoc.php"
@@ -347,24 +408,47 @@
 					"patterns": [
 						{
 							"include": "#php-class-types"
-						},
+						}
+					]
+				},
+				"3": {
+					"name": "keyword.operator.class.php"
+				},
+				"4": {
+					"name": "entity.name.function.php"
+				},
+				"5": {
+					"name": "punctuation.definition.parameters.php"
+				}
+			}
+		},
+		"phpdoc-phpstan-ignore-line": {
+			"match": "(?<=^|[\\s*])(@phpstan-ignore-(?:next-)?line)(?![\\w-])",
+			"captures": {
+				"1": {
+					"name": "keyword.other.phpdoc.php"
+				}
+			}
+		},
+		"phpdoc-psalm-suppress": {
+			"match": "(?<=^|[\\s*])(@psalm-suppress)\\s+([\\w\\\\]+(?:\\s*,\\s*[\\w\\\\]+)*)",
+			"captures": {
+				"1": {
+					"name": "keyword.other.phpdoc.php"
+				},
+				"2": {
+					"name": "source.php",
+					"patterns": [
 						{
-							"match": "(::)([a-zA-Z_]\\w*)(\\(\\))?",
-							"captures": {
-								"1": {
-									"name": "keyword.operator.class.php"
-								},
-								"2": {
-									"name": "entity.name.function.php"
-								}
-							}
+							"match": "[\\w\\\\]+",
+							"name": "variable.name"
 						}
 					]
 				}
 			}
 		},
 		"phpdoc-phpstan-ignore": {
-			"match": "(?i)(?<=\\s\\*\\s)(@phpstan-ignore)\\s+(.*?)(?=\\s*(?:\\(|$))(\\s*\\(.*\\))?",
+			"match": "(?<=^|[\\s*])(@phpstan-ignore)\\s+([\\w.\\-]+(?:\\s*,\\s*[\\w.\\-]+)*)(\\s*\\([^)]*\\))?",
 			"captures": {
 				"1": {
 					"name": "keyword.other.phpdoc.php"
@@ -373,7 +457,7 @@
 					"name": "source.php",
 					"patterns": [
 						{
-							"match": "\\b([a-zA-Z0-9._]+)\\b",
+							"match": "[\\w.\\-]+",
 							"name": "variable.name"
 						}
 					]
@@ -383,16 +467,8 @@
 				}
 			}
 		},
-		"phpdoc-phpstan-ignore-line": {
-			"match": "(?i)(?<=\\s\\*\\s)(@phpstan-ignore-(?:next-)?line)",
-			"captures": {
-				"1": {
-					"name": "keyword.other.phpdoc.php"
-				}
-			}
-		},
 		"phpdoc-invalid": {
-			"match": "(?i)(?<=\\s\\*\\s)(@(?>phpstan-|phan-)?(?>throws|self-out|this-out|return|var|param|property(?>-read|-write)?))(\\s+)(\\$(?!this\\s+)[a-z_]\\w*)?\\s*$",
+			"match": "(?<=^|[\\s*])(?i)(@(?:phpstan-|psalm-|phan-)?(?:throws|self-out|this-out|return|var|param|property(?:-read|-write)?))(\\s+)(\\$(?!this\\b)[a-zA-Z_\\x{7f}-\\x{10ffff}][a-zA-Z0-9_\\x{7f}-\\x{10ffff}]*)?\\s*(?=$|\\*/)",
 			"captures": {
 				"1": {
 					"name": "keyword.operator.variadic.php"
@@ -403,7 +479,7 @@
 			}
 		},
 		"phpdoc-comment": {
-			"match": "^(\\s\\*\\s)",
+			"match": "^\\s*(\\*)(?!/)",
 			"captures": {
 				"1": {
 					"name": "comment.block.documentation.phpdoc.php"
@@ -416,40 +492,34 @@
 					"include": "#phpdoc-invalid"
 				},
 				{
+					"include": "#phpdoc-phpstan-ignore-line"
+				},
+				{
+					"include": "#phpdoc-phpstan-ignore"
+				},
+				{
+					"include": "#phpdoc-psalm-suppress"
+				},
+				{
 					"include": "#phpdoc-templates"
-				},
-				{
-					"include": "#phpdoc-informational"
-				},
-				{
-					"include": "#phpdoc-callables"
-				},
-				{
-					"include": "#phpdoc-singular"
-				},
-				{
-					"include": "#phpdoc-properties"
-				},
-				{
-					"include": "#phpdoc-custom-types"
 				},
 				{
 					"include": "#phpdoc-custom-types-import"
 				},
 				{
-					"include": "#phpdoc-assertions"
+					"include": "#phpdoc-custom-types"
 				},
 				{
 					"include": "#phpdoc-method"
 				},
 				{
+					"include": "#phpdoc-typed"
+				},
+				{
+					"include": "#phpdoc-informational"
+				},
+				{
 					"include": "#phpdoc-see"
-				},
-				{
-					"include": "#phpdoc-phpstan-ignore-line"
-				},
-				{
-					"include": "#phpdoc-phpstan-ignore"
 				}
 			]
 		}
